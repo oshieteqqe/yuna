@@ -1,0 +1,309 @@
+# ============================================================================
+# ЮНА — инструменты. Это аналог `binds` в Hyprland/Niri:
+# приложения, сайты и фразы-триггеры, которые выполняются мгновенно, без LLM.
+#
+# Добавить новое приложение или команду = дописать блок здесь, код не трогать.
+#
+# Как сопоставляются фразы:
+#   * регистр, падежи и мелкие ошибки распознавания не важны
+#     («телегу», «бразуер», «окрой блокнот» сработают как обычные);
+#   * для закрытия используется слово «убей» (а не «закрой»):
+#     ASR часто слышит «закрой» как «крой», поэтому команда — «убей телеграм».
+#
+# ИНКЛЮДЫ И ПЕРЕМЕННЫЕ
+#   Файл можно разбить на части и подключать их так (путь — от папки config/):
+#       include = ["tools/*.toml", "local.toml"]
+#   Содержимое сливается: списки ([[app]], [[bind]], [[scenario]]…) дополняются,
+#   свои значения важнее включённых. Удобно держать свои сценарии в отдельном
+#   файле и не трогать этот.
+#   Переменные объявляются в [vars] и подставляются как ${имя}:
+#       [vars]
+#       home = "%USERPROFILE%"
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# ПРИЛОЖЕНИЯ
+# ---------------------------------------------------------------------------
+# name   — внутреннее имя (латиницей),
+# launch — чем запускать: uri:... | path:... (полный путь) | shell:... | просто имя exe,
+# aliases — фразы, которыми ты называешь приложение.
+
+[[app]]
+name    = "browser"
+launch  = "firefox"
+aliases = ["браузер", "интернет", "вэб", "веб", "хром", "chrome", "firefox", "файрфокс"]
+
+[[app]]
+name     = "telegram"
+launch   = "path:%APPDATA%/Telegram Desktop/Telegram.exe"
+process  = "Telegram.exe"
+aliases  = ["телеграм", "телеграмм", "телега", "тг"]
+
+[[app]]
+name    = "notepad"
+launch  = "notepad"
+aliases = ["блокнот", "ноутпад", "заметки блокнот"]
+
+[[app]]
+name    = "explorer"
+launch  = "explorer"
+aliases = ["проводник", "эксплорер", "файлы", "папки"]
+
+[[app]]
+name    = "calc"
+launch  = "calc"
+aliases = ["калькулятор", "каллак"]
+
+[[app]]
+name    = "code"
+launch  = "code"
+aliases = ["код", "вс код", "vscode", "vs code", "редактор"]
+
+[[app]]
+name    = "cmd"
+launch  = "cmd"
+aliases = ["командная строка", "терминал", "консоль", "кмандная строка"]
+
+[[app]]
+name    = "taskmgr"
+launch  = "taskmgr"
+aliases = ["диспетчер задач", "диспетчер"]
+
+[[app]]
+name    = "settings"
+launch  = "uri:ms-settings:"
+aliases = ["параметры", "настройки винды", "настройки windows"]
+
+# ---------------------------------------------------------------------------
+# САЙТЫ
+# ---------------------------------------------------------------------------
+
+[[site]]
+name    = "ютуб"
+url     = "https://www.youtube.com"
+aliases = ["youtube", "ютьюб"]
+
+[[site]]
+name    = "вк"
+url     = "https://vk.com"
+aliases = ["vk", "вконтакте"]
+
+[[site]]
+name    = "яндекс"
+url     = "https://ya.ru"
+aliases = ["yandex"]
+
+# ---------------------------------------------------------------------------
+# БИНДЫ (фразы -> действие)
+#   triggers — список фраз-триггеров (можно несколько),
+#   do       — встроенный навык (см. ниже),
+#   run      — команда shell (выполняется через cmd),
+#   reply    — что ответить Юна,
+#   danger   — true: спросить подтверждение «да/нет» перед выполнением.
+#
+# Встроенные навыки (do): volume_up, volume_down, mute, unmute,
+#   media_play, media_next, media_prev, media_stop,
+#   brightness_up, brightness_down, brightness_get,
+#   screenshot, lock, sleep, shutdown, restart, cancel_shutdown,
+#   window_minimize, window_maximize, window_close,
+#   clipboard_get, sys_info, time, date.
+# ---------------------------------------------------------------------------
+
+[[bind]]
+triggers = ["скриншот", "снимок экрана", "скрИн"]
+do       = "screenshot"
+
+[[bind]]
+triggers = ["заблокируй компьютер", "заблокируй", "блокировка"]
+do       = "lock"
+reply    = "Блокирую компьютер."
+
+[[bind]]
+triggers = ["выключи звук", "мут", "без звука"]
+do       = "mute"
+
+[[bind]]
+triggers = ["включи звук", "верни звук", "анмут"]
+do       = "unmute"
+
+[[bind]]
+triggers = ["громче", "прибавь звук", "сделай громче", "громкость выше"]
+do       = "volume_up"
+
+[[bind]]
+triggers = ["тише", "убавь звук", "сделай тише", "громкость ниже"]
+do       = "volume_down"
+
+[[bind]]
+triggers = ["следующий трек", "переключи трек", "дальше трек"]
+do       = "media_next"
+
+[[bind]]
+triggers = ["пауза", "поставь на паузу", "продолжи", "играй"]
+do       = "media_play"
+
+[[bind]]
+triggers = ["ярче", "прибавь яркость"]
+do       = "brightness_up"
+
+[[bind]]
+triggers = ["темнее", "убавь яркость"]
+do       = "brightness_down"
+
+[[bind]]
+triggers = ["сверни окно"]
+do       = "window_minimize"
+
+[[bind]]
+triggers = ["разверни окно"]
+do       = "window_maximize"
+
+[[bind]]
+triggers = ["сколько оперативки", "сколько памяти"]
+do       = "sys_info"
+
+[[bind]]
+triggers = ["который час", "сколько времени"]
+do       = "time"
+
+[[bind]]
+triggers = ["какой сегодня день", "какое число", "какая дата"]
+do       = "date"
+
+# Пример «опасного» бинда (по умолчанию опасные требуют подтверждения «да»):
+# [[bind]]
+# triggers = ["выключи компьютер"]
+# do       = "shutdown"
+# danger   = true
+
+# Пример произвольной команды (нужно dangerous_enabled = true в yuna.toml):
+# [[bind]]
+# triggers = ["запусти уборщик"]
+# run      = "cleanmgr"
+# reply    = "Запускаю очистку диска."
+
+# ---------------------------------------------------------------------------
+# СЦЕНАРИИ (одной фразой — целый набор действий)
+#   name     — имя (используется и моделью через инструмент run_scenario),
+#   triggers — фразы-активаторы,
+#   reply    — что ответить (иначе Юна скажет «Готово: <имя>»),
+#   danger   — true: спросить «да/нет» перед запуском,
+#   шаги     — [[scenario.steps]], каждый делает ровно одно:
+#       app   = "имя"   открыть приложение (name из [[app]])
+#       close = "имя"   закрыть приложение
+#       site  = "имя"   открыть сайт (name из [[site]])
+#       do    = "навык" выполнить навык, value = число (напр., шаг громкости)
+#       run   = "cmd"   shell-команда (нужно dangerous_enabled = true)
+#       reply = "текст" сказать / вернуть эту фразу
+# ---------------------------------------------------------------------------
+
+[[scenario]]
+name     = "Отдых"
+triggers = ["отдых", "режим отдыха", "включи отдых", "время отдыхать", "отдыхаем", "хочу отдохнуть"]
+reply    = "Отдыхаем: закрыла рабочее, включила музыку."
+
+  [[scenario.steps]]
+  close = "code"
+
+  [[scenario.steps]]
+  close = "telegram"
+
+  [[scenario.steps]]
+  site = "ютуб"
+
+  [[scenario.steps]]
+  do    = "volume_up"
+  value = 25
+
+[[scenario]]
+name     = "Работа"
+triggers = ["режим работы", "включи работу", "пора работать", "запусти работу", "работаем"]
+reply    = "Соберись: открыла редактор и браузер, убавила звук."
+
+  [[scenario.steps]]
+  close = "telegram"
+
+  [[scenario.steps]]
+  app = "code"
+
+  [[scenario.steps]]
+  app = "browser"
+
+  [[scenario.steps]]
+  do    = "volume_down"
+  value = 15
+
+[[scenario]]
+name     = "Кино"
+triggers = ["включи кино", "режим кино", "посмотреть кино", "хочу кино", "включи фильм"]
+reply    = "Кинорежим: приглушила свет и звук готов."
+
+  [[scenario.steps]]
+  site = "ютуб"
+
+  [[scenario.steps]]
+  close = "telegram"
+
+  [[scenario.steps]]
+  do    = "brightness_down"
+  value = 30
+
+  [[scenario.steps]]
+  do    = "volume_up"
+  value = 15
+
+[[scenario]]
+name     = "Ночь"
+triggers = ["пора спать", "режим сна", "спокойной ночи", "включи ночь", "ложусь спать"]
+reply    = "Спокойной ночи."
+
+  [[scenario.steps]]
+  close = "telegram"
+
+  [[scenario.steps]]
+  close = "code"
+
+  [[scenario.steps]]
+  close = "browser"
+
+  [[scenario.steps]]
+  do    = "brightness_down"
+  value = 60
+
+  [[scenario.steps]]
+  do    = "volume_down"
+  value = 30
+
+[[scenario]]
+name     = "Учёба"
+triggers = ["режим учебы", "режим учёбы", "включи учебу", "пора учиться", "сесть за учебу"]
+reply    = "Настроилась на учёбу: тишина и всё лишнее закрыто."
+
+  [[scenario.steps]]
+  close = "telegram"
+
+  [[scenario.steps]]
+  app = "code"
+
+  [[scenario.steps]]
+  site = "яндекс"
+
+  [[scenario.steps]]
+  do    = "volume_down"
+  value = 20
+
+# --- Горячие клавиши (глобальные: работают в любой программе) ---
+# keys — сочетание (ctrl/alt/shift/win + клавиша). do — навык (volume_up,
+# mute, screenshot…) или специальное действие: activate (разбудить Юну, как
+# слово «Юна»), stop (прервать её речь), quit (остановить Юну).
+[[hotkey]]
+keys = "ctrl+alt+y"
+do   = "activate"
+
+[[hotkey]]
+keys = "ctrl+alt+s"
+do   = "stop"
+
+[[hotkey]]
+keys = "ctrl+alt+m"
+do   = "mute"

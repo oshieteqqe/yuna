@@ -1,0 +1,57 @@
+# ============================================================================
+# Юна 2 — метаданные пакета и сборка.
+# Установка (разработка):  pip install -e ".[dev]"
+# Запуск:                  yuna            (или python -m yuna2)
+# Версия берётся из yuna2/__init__.py — единый источник.
+# ============================================================================
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yuna2"
+dynamic = ["version"]
+description = "Юна — локальный голосовой помощник для Windows (offline, config-first)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Yuna contributors" }]
+keywords = ["voice-assistant", "speech-recognition", "tts", "ollama", "windows", "russian"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: Russian",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Desktop Environment",
+]
+dependencies = [
+    "ollama>=0.4",
+    "numpy",
+    "sounddevice",
+    "soundfile",
+    "num2words",
+    "sherpa-onnx",   # GigaAM v2 CTC (быстрый русский STT)
+    "vosk",          # слово-активатор «Юна» + запасной STT
+    "torch",         # Silero TTS через torch.hub
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov", "pyinstaller"]
+
+[project.scripts]
+yuna = "yuna2.cli:main"
+
+[tool.setuptools]
+packages = ["yuna2"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = { attr = "yuna2.__version__" }

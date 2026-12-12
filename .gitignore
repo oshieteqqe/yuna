@@ -1,0 +1,27 @@
+# Юна 2 — служебные файлы
+
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# сборка и метаданные пакета
+build/
+dist/
+dist-wheel/
+*.egg-info/
+.eggs/
+
+# тесты и покрытие
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# данные и логи создаются во время работы
+data/
+logs/
+
+# тяжёлые модели не храним в репозитории
+models/

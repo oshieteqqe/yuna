@@ -1,0 +1,15 @@
+# Что кладём в исходный архив (sdist). В wheel это не влияет.
+include LICENSE
+include CHANGELOG.md
+include SECURITY.md
+include README.md
+include pyproject.toml
+include pytest.ini
+include requirements.txt
+include yuna2.spec
+recursive-include config *.toml
+recursive-include scripts *.py *.vbs *.ps1
+recursive-include tests *.py
+recursive-include .github *.yml
+global-exclude __pycache__
+global-exclude *.py[cod]

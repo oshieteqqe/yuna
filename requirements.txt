@@ -1,0 +1,15 @@
+# Юна 2 — зависимости (Python 3.11+)
+# Установка: pip install -r requirements.txt
+
+ollama>=0.4
+numpy
+sounddevice
+soundfile
+num2words
+
+# Распознавание речи (одного из двух движков достаточно, лучше оба)
+sherpa-onnx        # GigaAM v2 CTC (быстрый, точный русский)
+vosk               # слово-активатор «Юна» + запасной STT
+
+# Озвучка
+torch              # Silero TTS через torch.hub

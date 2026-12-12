@@ -1,0 +1,75 @@
+# ============================================================================
+# ЮНА — основные настройки.
+# Стиль намеренно напоминает конфиги Hyprland/Niri: всё декларативно, в TOML.
+# Правь значения и перезапускай — код трогать не нужно.
+# ============================================================================
+
+[assistant]
+name       = "Юна"
+# Слово-активатор. Варианты перечислены, потому что Vosk/GigaAM слышат
+# «Юна» по-разному. Достаточно, чтобы распозналось любое из них.
+wake_words = ["юна", "юнна", "юне", "юну", "юной", "юно", "юны", "юн"]
+
+[models]
+fast        = "qwen2.5:3b"     # быстрый «мозг»: болтовня и выбор инструмента
+expert      = "qwen3.5:4b"     # эксперт: сложные вопросы (используется реже)
+embed       = "nomic-embed-text"
+host        = "http://127.0.0.1:11434"
+# heuristic — сначала быстрые правила (быстро), off — всегда fast-модель.
+router      = "heuristic"
+num_thread  = 6                 # 6 физических ядер Ryzen 5 6600H
+num_gpu     = 0                 # встроенная Radeon не считается GPU для Ollama
+keep_alive  = "60m"             # держать модель в памяти, чтобы не грузить заново
+temperature = 0.7
+max_tokens_fast   = 256
+max_tokens_expert = 512
+history_turns     = 4
+fast_think   = false            # qwen3-семейство «размышляет» — выключаем
+expert_think = false
+
+[stt]
+# auto — GigaAM, если готов, иначе Vosk; также можно "sherpa" или "vosk".
+engine        = "auto"
+sherpa_model  = "models/sherpa-onnx-nemo-ctc-giga-am-v2-russian-2025-04-19"
+vosk_model    = "models/vosk-model-small-ru-0.22"
+vad_model     = "models/silero_vad.onnx"
+threads       = 4
+sample_rate   = 16000
+min_silence   = 0.5             # тишина, завершающая фразу (VAD)
+min_speech    = 0.25
+threshold     = 0.5             # порог срабатывания Silero VAD
+
+[tts]
+# silero — естественный русский голос (torch); system — голос Windows (фолбэк).
+engine      = "silero"
+voice       = "baya"
+rate        = 0.9
+sample_rate = 48000
+
+[audio]
+mic_device  = "default"         # имя/id из `python -m yuna2 --devices`
+silence_sec = 1.5               # сколько тишины ждать после речи — стоп записи
+max_sec     = 30                # максимум длительности одной фразы
+no_speech_sec = 4               # если речи нет столько секунд — отмена
+chime        = true             # сигнал на слово-активатор и старт записи
+followup_turns = 2              # сколько реплик подряд можно сказать без «Юна»
+barge_in     = true             # «Юна, хватит» перебивает речь Юны
+
+[memory]
+path         = "data/memory.json"
+top_k        = 5                # сколько фактов подмешивать в контекст
+async_extract = true            # извлекать факты в фоне, не тормозя ответ
+max_items    = 1000             # предел памяти: лишнее вытесняется
+
+[behavior]
+actions_enabled    = true       # разрешить действия с компьютером
+dangerous_enabled  = false      # произвольные команды из bind с danger=true
+confirm_ttl_sec    = 60         # сколько ждать «да/нет» для опасного действия
+work_dir           = "data"
+log_level          = "INFO"
+
+[hub]
+enabled      = true             # локальная веб-панель управления
+host         = "127.0.0.1"      # слушать только на этой машине
+port         = 8765
+open_browser = false            # открыть браузер при старте (или флаг --hub)
